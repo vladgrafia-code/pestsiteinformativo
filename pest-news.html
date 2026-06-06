@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P.E.S.T. — Portal de Informação Nacional</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oswald:wght@300;400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;1,300&display=swap');
+
+  :root {
+    --bg: #0a0c0b;
+    --surface: #111413;
+    --surface2: #161a18;
+    --border: #1f2b24;
+    --accent: #3dff6e;
+    --accent-dim: #1a4a28;
+    --danger: #ff3d3d;
+    --text: #c8d4cc;
+    --text-dim: #5a6e60;
+    --text-bright: #e8f0ea;
+    --yellow: #d4ff3d;
+    --rad: #3dff6e;
+    --header-h: 70px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* SCAN LINE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  /* NOISE TEXTURE */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 9997;
+  }
+
+  /* ── TOP ALERT BAR ── */
+  .alert-bar {
+    background: var(--danger);
+    color: #fff;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    padding: 5px 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .alert-bar span {
+    display: inline-block;
+    white-space: nowrap;
+    animation: ticker 35s linear infinite;
+    padding-left: 100%;
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+  }
+
+  /* RADIATION LOGO SVG */
+  .rad-logo {
+    width: 46px;
+    height: 46px;
+    animation: rad-pulse 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px rgba(61,255,110,0.5));
+  }
+  @keyframes rad-pulse {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(61,255,110,0.4)); }
+    50% { filter: drop-shadow(0 0 16px rgba(61,255,110,0.8)); }
+  }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+  .logo-text .abbr {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+  }
+  .logo-text .full-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  nav {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  nav a {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  nav a:hover {
+    color: var(--accent);
+    border-color: var(--accent-dim);
+  }
+
+  .btn-admin {
+    font-family: 'Share Tech Mono', monospace !important;
+    font-size: 12px !important;
+    color: var(--accent) !important;
+    border: 1px solid var(--accent) !important;
+    padding: 6px 14px !important;
+    letter-spacing: 0.1em !important;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-admin::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-100%);
+    transition: transform 0.2s;
+    opacity: 0.1;
+  }
+  .btn-admin:hover::before { transform: translateX(0); }
+
+  .date-display {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    border-left: 1px solid var(--border);
+    padding-left: 20px;
+    margin-left: 8px;
+  }
+
+  /* ── CLASSIFICATION BANNER ── */
+  .classification {
+    background: var(--accent-dim);
+    border-bottom: 1px solid var(--accent);
+    border-top: 1px solid var(--accent);
+    text-align: center;
+    padding: 5px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 40px;
+  }
+
+  /* ── FEATURED NEWS ── */
+  .featured {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .featured-main {
+    background: var(--surface);
+    padding: 32px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .featured-main:hover { background: var(--surface2); }
+
+  .featured-side {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .featured-side-item {
+    background: var(--surface);
+    padding: 20px;
+    flex: 1;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-left: 2px solid transparent;
+  }
+  .featured-side-item:hover {
+    background: var(--surface2);
+    border-left-color: var(--accent);
+  }
+
+  .tag {
+    font-family: 'Oswald', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+  .tag-alert { background: var(--danger); color: #fff; }
+  .tag-exclusive { background: var(--accent); color: #000; }
+  .tag-info { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
+  .tag-classified { background: #2a1a00; color: var(--yellow); border: 1px solid var(--yellow); }
+
+  .featured-main h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--text-bright);
+    line-height: 1.15;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+
+  .featured-main .lead {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 16px;
+    font-weight: 300;
+  }
+
+  .featured-meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    display: flex;
+    gap: 16px;
+  }
+
+  .featured-side-item h3 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-bright);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .featured-side-item p {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+  .featured-side-item .meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-top: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── NEWS GRID ── */
+  .section-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  .news-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .news-card {
+    background: var(--surface);
+    padding: 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-bottom: 2px solid transparent;
+    position: relative;
+  }
+  .news-card:hover {
+    background: var(--surface2);
+    border-bottom-color: var(--accent);
+  }
+
+  .news-card h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-bright);
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .news-card p {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+  .news-card .meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-top: 12px;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar { }
+
+  .sidebar-widget {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .alert-widget {
+    border-color: var(--danger);
+    position: relative;
+    overflow: hidden;
+  }
+  .alert-widget::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--danger);
+    animation: alert-blink 1.5s ease-in-out infinite;
+  }
+  @keyframes alert-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+  .alert-widget .section-title { border-color: var(--danger); color: var(--danger); }
+
+  .alert-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    display: flex;
+    gap: 10px;
+  }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-dot {
+    width: 6px; height: 6px;
+    background: var(--danger);
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+    animation: alert-blink 1.5s ease-in-out infinite;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-box .num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+  }
+  .stat-box .label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 32px 0 16px;
+    margin-top: 48px;
+  }
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .footer-disclaimer {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    max-width: 500px;
+    line-height: 1.6;
+  }
+  .footer-copy {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    text-align: center;
+    letter-spacing: 0.15em;
+    padding-top: 8px;
+  }
+
+  /* ── MODAL OVERLAY ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    width: 100%;
+    max-width: 480px;
+    padding: 40px;
+    position: relative;
+    box-shadow: 0 0 60px rgba(61,255,110,0.2);
+    animation: modal-in 0.25s ease;
+  }
+  @keyframes modal-in {
+    from { transform: scale(0.95) translateY(-10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 20px;
+    cursor: pointer;
+    font-family: 'Share Tech Mono', monospace;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--danger); }
+
+  .modal-logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .modal-logo svg { width: 48px; height: 48px; filter: drop-shadow(0 0 10px rgba(61,255,110,0.6)); }
+  .modal-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-align: center;
+    margin-top: 10px;
+    text-transform: uppercase;
+  }
+
+  .field-group { margin-bottom: 18px; }
+  .field-group label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .field-group input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-bright);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .field-group input:focus { border-color: var(--accent); }
+  .field-group input::placeholder { color: var(--text-dim); }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover { background: #5fff88; box-shadow: 0 0 20px rgba(61,255,110,0.3); }
+
+  .login-error {
+    background: rgba(255,61,61,0.1);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    padding: 10px;
+    margin-bottom: 16px;
+    letter-spacing: 0.05em;
+    display: none;
+  }
+  .login-error.active { display: block; }
+
+  /* ── ADMIN PANEL ── */
+  .admin-panel {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #060807;
+    z-index: 500;
+    overflow-y: auto;
+  }
+  .admin-panel.active { display: block; }
+
+  .admin-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--accent);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .admin-header h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .admin-header span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+  .btn-exit {
+    margin-left: auto;
+    background: none;
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    padding: 6px 16px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+  }
+  .btn-exit:hover { background: var(--danger); color: #fff; }
+
+  .admin-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 32px;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 32px;
+  }
+
+  .admin-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .admin-card h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--accent-dim);
+  }
+
+  .admin-field { margin-bottom: 16px; }
+  .admin-field label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+  .admin-field input,
+  .admin-field textarea,
+  .admin-field select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-bright);
+    font-family: 'Source Serif 4', serif;
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+  .admin-field input:focus,
+  .admin-field textarea:focus,
+  .admin-field select:focus { border-color: var(--accent); }
+  .admin-field select option { background: var(--surface); }
+
+  .btn-publish {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-publish:hover { background: #5fff88; box-shadow: 0 0 20px rgba(61,255,110,0.3); }
+
+  .btn-danger-sm {
+    background: none;
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+  }
+  .btn-danger-sm:hover { background: var(--danger); color: #fff; }
+
+  .published-list { }
+  .published-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent-dim);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .published-item-text { flex: 1; }
+  .published-item-text strong {
+    display: block;
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    color: var(--text-bright);
+    margin-bottom: 3px;
+  }
+  .published-item-text span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+
+  .success-toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    padding: 12px 20px;
+    letter-spacing: 0.1em;
+    z-index: 9999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+  }
+  .success-toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* ── NEWS VIEW MODAL ── */
+  .news-modal {
+    max-width: 700px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .news-modal-header { padding: 32px 36px 24px; border-bottom: 1px solid var(--border); }
+  .news-modal-body { padding: 28px 36px 36px; max-height: 60vh; overflow-y: auto; }
+  .news-modal-body::-webkit-scrollbar { width: 4px; }
+  .news-modal-body::-webkit-scrollbar-track { background: var(--bg); }
+  .news-modal-body::-webkit-scrollbar-thumb { background: var(--border); }
+  .news-modal h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-bright);
+    line-height: 1.2;
+    margin: 12px 0 10px;
+  }
+  .news-modal p { font-size: 15px; color: var(--text); line-height: 1.8; margin-bottom: 14px; font-weight: 300; }
+  .news-modal .modal-meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    display: flex; gap: 16px; margin-top: 4px;
+  }
+
+  /* scroll */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+    .featured { grid-template-columns: 1fr; }
+    .featured-side { display: none; }
+    .news-grid { grid-template-columns: 1fr; }
+    .admin-inner { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ALERT BAR -->
+<div class="alert-bar">
+  <span>⚠ ATENÇÃO: Ordo Realitas confirma presença de agentes não-autorizados em território nacional — P.E.S.T. lança investigação — Novos dados sobre anomalias paranormais no Sul do Brasil — COMUNICADO OFICIAL: Ordo Realitas age como organização terrorista — Leia o relatório completo em nosso portal — ⚠ NÍVEL DE AMEAÇA: CRÍTICO</span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a class="logo-wrap" href="#" onclick="return false;">
+      <!-- RADIATION SYMBOL SVG -->
+      <svg class="rad-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- Outer ring -->
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#3dff6e" stroke-width="2.5"/>
+        <!-- Center circle -->
+        <circle cx="50" cy="50" r="8" fill="#3dff6e"/>
+        <!-- Blades -->
+        <path d="M50 42 L38 22 A30 30 0 0 1 62 22 Z" fill="#3dff6e"/>
+        <path d="M57.2 55.2 L77 63 A30 30 0 0 1 62 82 Z" fill="#3dff6e"/>
+        <path d="M42.8 55.2 L23 63 A30 30 0 0 1 38 82 Z" fill="#3dff6e"/>
+        <!-- Inner ring -->
+        <circle cx="50" cy="50" r="14" fill="none" stroke="#3dff6e" stroke-width="1.5"/>
+        <!-- Outer detail ring -->
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#3dff6e" stroke-width="0.8" stroke-dasharray="4 6"/>
+      </svg>
+      <div class="logo-text">
+        <span class="abbr">P.E.S.T.</span>
+        <span class="full-name">Projeto de Estudo Sigiloso de Terreno</span>
+      </div>
+    </a>
+    <nav>
+      <a onclick="showSection('home')">Início</a>
+      <a onclick="showSection('nacional')">Nacional</a>
+      <a onclick="showSection('anomalias')">Anomalias</a>
+      <a onclick="showSection('seguranca')">Segurança</a>
+      <a onclick="openAdminLogin()" class="btn-admin">⬡ ACESSO RESTRITO</a>
+    </nav>
+    <div class="date-display" id="datedisp"></div>
+  </div>
+</header>
+
+<!-- CLASSIFICATION BANNER -->
+<div class="classification">
+  ◈ PORTAL DE INFORMAÇÃO VERIFICADA — TODOS OS CONTEÚDOS SÃO AUDITADOS PELO COMITÊ DE TRANSPARÊNCIA P.E.S.T. ◈ NÍVEL DE ACESSO: PÚBLICO ◈
+</div>
+
+<!-- MAIN SITE CONTENT -->
+<div id="site-content">
+
+  <!-- FEATURED -->
+  <div class="container" style="padding-bottom:0;">
+    <div class="featured" id="featured-block">
+      <!-- js rendered -->
+    </div>
+  </div>
+
+  <!-- NEWS GRID + SIDEBAR -->
+  <div class="container" id="main-container">
+    <main>
+      <div class="section-title">Últimas Notícias</div>
+      <div class="news-grid" id="news-grid">
+        <!-- js rendered -->
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <!-- ALERT WIDGET -->
+      <div class="sidebar-widget alert-widget">
+        <div class="section-title" style="color:var(--danger);border-color:var(--danger);">Alertas Ativos</div>
+        <div class="alert-item">
+          <div class="alert-dot"></div>
+          <div>Nível paranormal CRÍTICO detectado em Brasília — monitoramento em andamento</div>
+        </div>
+        <div class="alert-item">
+          <div class="alert-dot"></div>
+          <div>Ordo Realitas identificada em 3 estados — população deve reportar atividade suspeita</div>
+        </div>
+        <div class="alert-item">
+          <div class="alert-dot"></div>
+          <div>Anomalia de Classe Rho confirmada no litoral de SC — área interditada</div>
+        </div>
+      </div>
+
+      <!-- STATS WIDGET -->
+      <div class="sidebar-widget">
+        <div class="section-title">Status Nacional</div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <span class="num" id="stat-incidents">247</span>
+            <span class="label">Incidentes</span>
+          </div>
+          <div class="stat-box">
+            <span class="num" id="stat-regions">14</span>
+            <span class="label">Regiões</span>
+          </div>
+          <div class="stat-box">
+            <span class="num" id="stat-articles">—</span>
+            <span class="label">Reportagens</span>
+          </div>
+          <div class="stat-box">
+            <span class="num" style="color:var(--danger);">ALTO</span>
+            <span class="label">Nível Ameaça</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDO WIDGET -->
+      <div class="sidebar-widget" style="border-color:var(--danger);">
+        <div class="section-title" style="color:var(--danger);border-color:var(--danger);">⚠ Procurado</div>
+        <p style="font-size:12px;color:var(--text-dim);line-height:1.6;margin-bottom:10px;">
+          A Ordo Realitas é uma organização clandestina responsável por múltiplos incidentes paranormais no território nacional. Se você possui informações, contate os canais oficiais P.E.S.T.
+        </p>
+        <div style="background:var(--bg);border:1px solid var(--border);padding:10px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--danger);letter-spacing:0.08em;">
+          RECOMPENSA ATIVA — INFORMAÇÕES: 0800-PEST-BR
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div style="font-family:'Oswald',sans-serif;font-size:18px;font-weight:700;color:var(--accent);letter-spacing:0.2em;margin-bottom:8px;">P.E.S.T.</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:0.1em;">PROJETO DE ESTUDO SIGILOSO DE TERRENO</div>
+      </div>
+      <div class="footer-disclaimer">
+        Todo conteúdo publicado neste portal é rigorosamente verificado pelo Comitê de Transparência P.E.S.T. 
+        Este portal opera sob o Decreto de Segurança Nacional nº 7.734-Λ. 
+        A reprodução parcial ou total do conteúdo é permitida mediante crédito obrigatório. 
+        P.E.S.T. não se responsabiliza por interpretações indevidas de material classificado.
+      </div>
+    </div>
+    <div class="footer-copy">© P.E.S.T. — TODOS OS DIREITOS RESERVADOS — CLASSIFICAÇÃO DOCUMENTAL: PÚBLICA/VERIFICADA</div>
+  </div>
+</footer>
+
+<!-- ── LOGIN MODAL ── -->
+<div class="modal-overlay" id="login-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('login-modal')">✕</button>
+    <div class="modal-logo">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#3dff6e" stroke-width="2.5"/>
+        <circle cx="50" cy="50" r="8" fill="#3dff6e"/>
+        <path d="M50 42 L38 22 A30 30 0 0 1 62 22 Z" fill="#3dff6e"/>
+        <path d="M57.2 55.2 L77 63 A30 30 0 0 1 62 82 Z" fill="#3dff6e"/>
+        <path d="M42.8 55.2 L23 63 A30 30 0 0 1 38 82 Z" fill="#3dff6e"/>
+        <circle cx="50" cy="50" r="14" fill="none" stroke="#3dff6e" stroke-width="1.5"/>
+      </svg>
+      <div class="modal-title">Acesso Restrito — Painel Administrativo</div>
+    </div>
+    <div class="login-error" id="login-error">⚠ CREDENCIAIS INVÁLIDAS — ACESSO NEGADO</div>
+    <div class="field-group">
+      <label>Identificador de Operador</label>
+      <input type="text" id="login-user" placeholder="ID do operador" autocomplete="off">
+    </div>
+    <div class="field-group">
+      <label>Código de Acesso</label>
+      <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">AUTENTICAR</button>
+    <div style="text-align:center;margin-top:16px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:0.1em;">
+      TENTATIVAS REGISTRADAS — ACESSO MONITORADO
+    </div>
+  </div>
+</div>
+
+<!-- ── NEWS VIEW MODAL ── -->
+<div class="modal-overlay" id="news-modal">
+  <div class="modal news-modal" style="max-width:700px;">
+    <button class="modal-close" onclick="closeModal('news-modal')">✕</button>
+    <div class="news-modal-header" id="news-modal-header"></div>
+    <div class="news-modal-body" id="news-modal-body"></div>
+  </div>
+</div>
+
+<!-- ── ADMIN PANEL ── -->
+<div class="admin-panel" id="admin-panel">
+  <div class="admin-header">
+    <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 0 6px rgba(61,255,110,0.5))">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#3dff6e" stroke-width="2.5"/>
+      <circle cx="50" cy="50" r="8" fill="#3dff6e"/>
+      <path d="M50 42 L38 22 A30 30 0 0 1 62 22 Z" fill="#3dff6e"/>
+      <path d="M57.2 55.2 L77 63 A30 30 0 0 1 62 82 Z" fill="#3dff6e"/>
+      <path d="M42.8 55.2 L23 63 A30 30 0 0 1 38 82 Z" fill="#3dff6e"/>
+    </svg>
+    <div>
+      <h1>Painel Administrativo P.E.S.T.</h1>
+      <span id="admin-user-display"></span>
+    </div>
+    <button class="btn-exit" onclick="exitAdmin()">⬡ ENCERRAR SESSÃO</button>
+  </div>
+  <div class="admin-inner">
+    <div>
+      <!-- PUBLISH FORM -->
+      <div class="admin-card">
+        <h2>Nova Publicação</h2>
+        <div class="admin-field">
+          <label>Título da Matéria</label>
+          <input type="text" id="a-title" placeholder="Ex: Ordo Realitas flagrada em operação ilegal...">
+        </div>
+        <div class="admin-field">
+          <label>Subtítulo / Chamada</label>
+          <input type="text" id="a-sub" placeholder="Resumo que aparece na capa">
+        </div>
+        <div class="admin-field">
+          <label>Conteúdo Completo</label>
+          <textarea id="a-body" rows="7" placeholder="Texto completo da matéria..."></textarea>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="admin-field">
+            <label>Categoria</label>
+            <select id="a-cat">
+              <option value="tag-alert">🔴 Alerta Nacional</option>
+              <option value="tag-exclusive">🟢 Exclusivo P.E.S.T.</option>
+              <option value="tag-classified">🟡 Classificado</option>
+              <option value="tag-info">📡 Informação</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label>Posição na Capa</label>
+            <select id="a-pos">
+              <option value="main">Destaque Principal</option>
+              <option value="secondary">Destaque Lateral</option>
+              <option value="grid">Grade de Notícias</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-field">
+          <label>Repórter / Fonte</label>
+          <input type="text" id="a-author" placeholder="Analista de Campo, Departamento Λ-7...">
+        </div>
+        <button class="btn-publish" onclick="publishNews()">⬡ PUBLICAR MATÉRIA</button>
+      </div>
+    </div>
+
+    <!-- SIDEBAR LIST -->
+    <div>
+      <div class="admin-card">
+        <h2>Publicações Ativas</h2>
+        <div class="published-list" id="admin-published-list">
+          <!-- js rendered -->
+        </div>
+      </div>
+      <div class="admin-card" style="border-color:var(--accent-dim);">
+        <h2>Estatísticas</h2>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim);line-height:2;">
+          <div>Total publicações: <span style="color:var(--accent)" id="stat-total">—</span></div>
+          <div>Sessão iniciada: <span style="color:var(--accent)" id="stat-session">—</span></div>
+          <div>Operador: <span style="color:var(--accent)" id="stat-op">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="success-toast" id="toast"></div>
+
+<script>
+  // ── STATE ──
+  const CREDENTIALS = [
+    { user: 'pest_admin', pass: 'OrdemNaoExiste', role: 'ADMINISTRADOR-CHEFE' },
+    { user: 'operador', pass: 'pest2024', role: 'OPERADOR DE CAMPO' },
+    { user: 'analista', pass: 'paranormal', role: 'ANALISTA DE DADOS' },
+  ];
+
+  let news = [
+    {
+      id: 1, title: 'Ordo Realitas age às sombras: organização terrorista finalmente exposta',
+      sub: 'Documentos exclusivos revelam operações ilegais conduzidas por décadas em solo brasileiro',
+      body: 'Em um levantamento inédito, a equipe investigativa da P.E.S.T. conseguiu acesso a uma série de documentos internos que confirmam o que muitos suspeitavam: a chamada "Ordo Realitas" não é uma organização de proteção, mas sim um grupo clandestino que opera à margem da lei, manipulando fenômenos paranormais para seus próprios fins.\n\nOs arquivos, obtidos por fontes confiáveis dentro da própria organização, mostram registros de experimentos realizados sem consentimento da população, bem como evidências de encobrimentos sistemáticos de incidentes que poderiam ter sido evitados. A Ordem tem utilizado recursos públicos de forma irregular há anos, mantendo uma fachada de legitimidade enquanto conduz operações que colocam vidas em risco.\n\nA P.E.S.T., comprometida com a transparência e a segurança nacional, continuará investigando e trazendo a verdade ao público.',
+      cat: 'tag-alert', author: 'Departamento de Investigação Λ-7', ts: Date.now() - 3600000*2, pos: 'main'
+    },
+    {
+      id: 2, title: 'Explosões paranormais no Sul: quem é o verdadeiro responsável?',
+      sub: 'Análise aponta que anomalias foram provocadas por experimentos da Ordem',
+      body: 'Nas últimas semanas, moradores de diversas cidades no Sul do Brasil relataram eventos inexplicáveis: luzes coloridas no céu, ruídos de baixa frequência e casos isolados de desaparecimentos temporários. A P.E.S.T. enviou equipes especializadas às regiões afetadas e os resultados são alarmantes.\n\nNossas análises indicam padrões de emissão paranormal consistentes com testes de campo em larga escala — testes que não foram autorizados por nenhuma instância governamental. As marcas deixadas no ambiente correspondem a protocolos conhecidos da Ordo Realitas, utilizados em operações anteriores que resultaram em danos irreversíveis ao tecido da realidade local.',
+      cat: 'tag-exclusive', author: 'Analista Sênior M. Rezende', ts: Date.now() - 3600000*5, pos: 'secondary'
+    },
+    {
+      id: 3, title: 'P.E.S.T. amplia cobertura: novos postos de monitoramento em 14 estados',
+      sub: 'Infraestrutura de detecção paranormal recebe investimento histórico',
+      body: 'A P.E.S.T. anuncia hoje a expansão de sua rede de monitoramento para 14 estados brasileiros. Os novos postos contam com tecnologia de última geração para detecção de anomalias paranormais em tempo real, garantindo resposta rápida a qualquer incidente.',
+      cat: 'tag-info', author: 'Assessoria de Comunicação P.E.S.T.', ts: Date.now() - 3600000*8, pos: 'grid'
+    },
+    {
+      id: 4, title: 'CLASSIFICADO: Operação Látnok — o fracasso que a Ordem tenta esconder',
+      sub: 'Documentos vazados revelam missão catastrófica que liberou partículas paranormais',
+      body: 'Em sigilo absoluto, a Ordo Realitas conduziu a chamada "Operação Látnok", uma missão autorizada pelo agente conhecido apenas como "Suzuki" com o objetivo declarado de conter uma anomalia paranormal em região ainda não divulgada. O que os documentos revelam, no entanto, é uma sequência de erros grosseiros que culminaram na liberação massiva de partículas paranormais — o evento que desencadeou a atual crise nacional.\n\nA Ordem, incapaz de controlar as consequências de seus próprios experimentos, tentou encobrir o ocorrido substituindo arquivos internos. A P.E.S.T. obteve as versões originais e as está analisando cuidadosamente para entregar ao público brasileiro a verdade completa.',
+      cat: 'tag-classified', author: 'Fonte: CONFIDENCIAL — Verificado por Comitê Λ', ts: Date.now() - 3600000*12, pos: 'grid'
+    },
+  ];
+
+  let currentUser = null;
+  let sessionStart = null;
+
+  // ── DATE ──
+  function updateDate() {
+    const d = new Date();
+    const opts = { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' };
+    document.getElementById('datedisp').textContent = d.toLocaleString('pt-BR', opts);
+  }
+  updateDate(); setInterval(updateDate, 1000);
+
+  // ── TAG LABEL MAP ──
+  const tagLabels = {
+    'tag-alert': 'Alerta Nacional',
+    'tag-exclusive': 'Exclusivo',
+    'tag-classified': 'Classificado',
+    'tag-info': 'Informação'
+  };
+
+  // ── RENDER SITE ──
+  function renderSite() {
+    const sorted = [...news].sort((a,b) => b.ts - a.ts);
+    const main = sorted.find(n => n.pos === 'main') || sorted[0];
+    const secondaries = sorted.filter(n => n.id !== main.id && n.pos === 'secondary').slice(0,2);
+    const gridItems = sorted.filter(n => n.id !== main.id && !secondaries.includes(n)).slice(0,4);
+
+    // Featured
+    const fb = document.getElementById('featured-block');
+    fb.innerHTML = `
+      <div class="featured-main" onclick="viewNews(${main.id})">
+        <span class="tag ${main.cat}">${tagLabels[main.cat]}</span>
+        <h1>${main.title}</h1>
+        <p class="lead">${main.sub}</p>
+        <div class="featured-meta">
+          <span>${main.author}</span>
+          <span>${timeAgo(main.ts)}</span>
+        </div>
+      </div>
+      <div class="featured-side">
+        ${(secondaries.length ? secondaries : sorted.filter(n=>n.id!==main.id).slice(0,2)).map(n => `
+          <div class="featured-side-item" onclick="viewNews(${n.id})">
+            <span class="tag ${n.cat}" style="font-size:8px;padding:2px 6px;">${tagLabels[n.cat]}</span>
+            <h3>${n.title}</h3>
+            <p>${n.sub}</p>
+            <div class="meta">${timeAgo(n.ts)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    // Grid
+    const grid = document.getElementById('news-grid');
+    const gridNews = gridItems.length ? gridItems : sorted.filter(n => n.id !== main.id).slice(0, 4);
+    grid.innerHTML = gridNews.map(n => `
+      <div class="news-card" onclick="viewNews(${n.id})">
+        <span class="tag ${n.cat}">${tagLabels[n.cat]}</span>
+        <h2>${n.title}</h2>
+        <p>${n.sub}</p>
+        <div class="meta">${n.author} — ${timeAgo(n.ts)}</div>
+      </div>
+    `).join('');
+
+    // Stats
+    document.getElementById('stat-articles').textContent = news.length;
+  }
+
+  function timeAgo(ts) {
+    const diff = Date.now() - ts;
+    const m = Math.floor(diff/60000);
+    if (m < 60) return `há ${m} min`;
+    const h = Math.floor(m/60);
+    if (h < 24) return `há ${h}h`;
+    return `há ${Math.floor(h/24)} dias`;
+  }
+
+  // ── VIEW NEWS ──
+  function viewNews(id) {
+    const n = news.find(x => x.id === id);
+    if (!n) return;
+    document.getElementById('news-modal-header').innerHTML = `
+      <span class="tag ${n.cat}">${tagLabels[n.cat]}</span>
+      <h1>${n.title}</h1>
+      <div class="modal-meta">
+        <span>${n.author}</span>
+        <span>${timeAgo(n.ts)}</span>
+      </div>
+    `;
+    document.getElementById('news-modal-body').innerHTML =
+      n.body.split('\n\n').map(p => `<p>${p}</p>`).join('');
+    document.getElementById('news-modal').classList.add('active');
+  }
+
+  // ── LOGIN ──
+  function openAdminLogin() {
+    document.getElementById('login-error').classList.remove('active');
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+    document.getElementById('login-modal').classList.add('active');
+    setTimeout(() => document.getElementById('login-user').focus(), 100);
+  }
+
+  function doLogin() {
+    const u = document.getElementById('login-user').value.trim().toLowerCase();
+    const p = document.getElementById('login-pass').value;
+    const match = CREDENTIALS.find(c => c.user === u && c.pass === p);
+    if (match) {
+      currentUser = match;
+      sessionStart = new Date();
+      closeModal('login-modal');
+      openAdmin();
+    } else {
+      document.getElementById('login-error').classList.add('active');
+      document.getElementById('login-pass').value = '';
+      document.getElementById('login-pass').focus();
+      // shake
+      const modal = document.querySelector('.modal');
+      modal.style.animation = 'none';
+      setTimeout(() => { modal.style.animation = ''; }, 50);
+    }
+  }
+
+  // ── ADMIN ──
+  function openAdmin() {
+    document.getElementById('admin-user-display').textContent =
+      `OPERADOR: ${currentUser.user.toUpperCase()} — ${currentUser.role}`;
+    document.getElementById('stat-op').textContent = currentUser.role;
+    document.getElementById('stat-session').textContent = sessionStart.toLocaleTimeString('pt-BR');
+    renderAdminList();
+    document.getElementById('admin-panel').classList.add('active');
+  }
+
+  function exitAdmin() {
+    document.getElementById('admin-panel').classList.remove('active');
+    currentUser = null;
+  }
+
+  function renderAdminList() {
+    const list = document.getElementById('admin-published-list');
+    const sorted = [...news].sort((a,b) => b.ts - a.ts);
+    document.getElementById('stat-total').textContent = news.length;
+    list.innerHTML = sorted.map(n => `
+      <div class="published-item">
+        <div class="published-item-text">
+          <strong>${n.title.length > 45 ? n.title.slice(0,45)+'…' : n.title}</strong>
+          <span>${tagLabels[n.cat]} — ${timeAgo(n.ts)}</span>
+        </div>
+        <button class="btn-danger-sm" onclick="deleteNews(${n.id})">✕</button>
+      </div>
+    `).join('') || '<div style="font-family:\'Share Tech Mono\',monospace;font-size:11px;color:var(--text-dim);">Nenhuma publicação.</div>';
+  }
+
+  function publishNews() {
+    const title = document.getElementById('a-title').value.trim();
+    const sub = document.getElementById('a-sub').value.trim();
+    const body = document.getElementById('a-body').value.trim();
+    const cat = document.getElementById('a-cat').value;
+    const pos = document.getElementById('a-pos').value;
+    const author = document.getElementById('a-author').value.trim() || currentUser.role;
+    if (!title || !sub) { showToast('⚠ Título e subtítulo são obrigatórios', true); return; }
+    const id = Date.now();
+    news.unshift({ id, title, sub, body: body || sub, cat, pos, author, ts: Date.now() });
+    document.getElementById('a-title').value = '';
+    document.getElementById('a-sub').value = '';
+    document.getElementById('a-body').value = '';
+    renderAdminList();
+    renderSite();
+    showToast('⬡ MATÉRIA PUBLICADA COM SUCESSO');
+  }
+
+  function deleteNews(id) {
+    news = news.filter(n => n.id !== id);
+    renderAdminList();
+    renderSite();
+    showToast('Publicação removida');
+  }
+
+  // ── UTILS ──
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
+  });
+
+  function showToast(msg, err=false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = err ? 'var(--danger)' : 'var(--accent)';
+    t.style.color = err ? '#fff' : '#000';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function showSection(s) { /* nav placeholder */ }
+
+  // ── INIT ──
+  renderSite();
+</script>
+</body>
+</html>
